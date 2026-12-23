@@ -1,0 +1,104 @@
+# Towns to search, one per line. Add or delete lines to change the area.
+
+# Boston and close by
+Boston
+Arlington
+Belmont
+Brookline
+Cambridge
+Chelsea
+Everett
+Malden
+Medford
+Melrose
+Newton
+Revere
+Somerville
+Waltham
+Watertown
+Winthrop
+
+# North and northwest of Boston
+Bedford
+Billerica
+Burlington
+Concord
+Lexington
+Lincoln
+North Reading
+Reading
+Stoneham
+Tewksbury
+Wakefield
+Wilmington
+Winchester
+Woburn
+
+# North Shore
+Beverly
+Boxford
+Danvers
+Essex
+Gloucester
+Hamilton
+Ipswich
+Lynn
+Lynnfield
+Manchester-by-the-Sea
+Marblehead
+Middleton
+Nahant
+Peabody
+Rockport
+Rowley
+Salem
+Saugus
+Swampscott
+Topsfield
+Wenham
+
+# West and southwest of Boston
+Canton
+Dedham
+Dover
+Framingham
+Natick
+Needham
+Norwood
+Sharon
+Stoughton
+Walpole
+Wayland
+Wellesley
+Weston
+Westwood
+
+# South Shore and Brockton area
+Abington
+Avon
+Braintree
+Bridgewater
+Brockton
+Cohasset
+Duxbury
+East Bridgewater
+Easton
+Halifax
+Hanover
+Hanson
+Hingham
+Holbrook
+Hull
+Kingston
+Marshfield
+Milton
+Norwell
+Pembroke
+Plymouth
+Quincy
+Randolph
+Rockland
+Scituate
+West Bridgewater
+Weymouth
+Whitman
