@@ -1,9 +1,11 @@
 # Junk removal job finder
 
 Finds open government junk removal, cleanout and hauling jobs around Boston and
-puts them in one spreadsheet, with the best matches first.
+puts them on one page, with the best matches first.
 
-![The spreadsheet of matching jobs](screenshot.png)
+**[See the current jobs](https://atravers240-lgtm.github.io/junk-job-finder/)**
+
+![The web page of matching jobs](page.png)
 
 ## Why
 
@@ -17,7 +19,10 @@ different sites. This checks them all in under a minute.
   town jobs) and [SAM.gov](https://sam.gov) (federal jobs in Massachusetts).
 - Keeps jobs in Greater Boston, the North Shore and the South Shore.
 - Sorts them into "Good match", "Worth a look" and "Probably too big", and says why.
-- Saves the town, deadline, days left, contact, details and link for each job.
+- Shows the town, deadline, days left, contact, details and link for each job.
+- Updates the web page once a day, and can save a spreadsheet when you run it yourself.
+
+![The same jobs as a spreadsheet](screenshot.png)
 
 On December 23, 2026 it checked 893 listings and kept 5. That run is saved in
 `sample_results.xlsx`.
@@ -33,6 +38,7 @@ This saves a file such as `jobs-2026-12-23.xlsx`. Other options:
 
     python job_finder.py --out my-jobs.xlsx
     python job_finder.py --all-areas      # anywhere in Massachusetts
+    python job_finder.py --page docs/jobs.json      # refresh the web page's data
 
 To change the area, edit `towns.txt`. To run the tests:
 
@@ -49,7 +55,9 @@ To change the area, edit `towns.txt`. To run the tests:
    industry codes.
 4. It opens each matching COMMBUYS listing to find where the work is.
 5. If a site fails or changes its layout, the script says so in the spreadsheet
-   instead of quietly showing no jobs.
+   instead of quietly showing no jobs. The web page keeps its last good list.
+6. `docs/index.html` is the web page, in plain HTML, CSS and JavaScript. GitHub
+   Actions runs the search each morning and saves the results to `docs/jobs.json`.
 
 ## What it can't tell you
 

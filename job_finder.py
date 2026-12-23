@@ -3,6 +3,7 @@
     python job_finder.py
     python job_finder.py --out my-jobs.xlsx
     python job_finder.py --all-areas
+    python job_finder.py --page docs/jobs.json   (refreshes the web page's data)
 
 It checks two public bid sites:
 
@@ -16,6 +17,7 @@ so read the full listing before you bid.
 import argparse
 import csv
 import io
+import json
 import re
 import sys
 import time
@@ -412,10 +414,26 @@ def save_spreadsheet(jobs, notes, path, now):
     book.save(path)
 
 
+def save_page_data(jobs, checked, path, now):
+    """Write the file the web page reads."""
+    data = {
+        "checked_at": now.isoformat(timespec="minutes"),
+        "listings_checked": checked,
+        "jobs": [{
+            "title": job.title, "buyer": job.buyer, "town": job.town,
+            "due": job.due.isoformat() if job.due else None,
+            "status": job.status, "source": job.source, "link": job.link,
+            "contact": job.contact, "details": job.details[:600], "fit": job.fit, "why": job.why,
+        } for job in jobs],
+    }
+    Path(path).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Find open junk removal jobs around Boston.")
     parser.add_argument("--out", help="spreadsheet to write (default: jobs-<today>.xlsx)")
     parser.add_argument("--all-areas", action="store_true", help="keep jobs anywhere in Massachusetts")
+    parser.add_argument("--page", metavar="FILE", help="write the web page's data here instead of a spreadsheet")
     args = parser.parse_args()
 
     now = datetime.now(EASTERN)
@@ -423,7 +441,7 @@ def main():
     session = requests.Session()
     session.headers["User-Agent"] = "Mozilla/5.0 (compatible; junk-job-finder/1.0)"
 
-    jobs, failed = [], False
+    jobs, failed, total = [], False, 0
     notes = [f"Searched {now:%B %d, %Y at %I:%M %p} Eastern time"]
     for name, search in [("COMMBUYS", search_commbuys), ("SAM.gov", search_sam)]:
         print(f"Searching {name}...")
@@ -434,11 +452,19 @@ def main():
             note = f"{name}: SEARCH FAILED, so its jobs are missing. {error}"
         else:
             jobs += found
+            total += checked
             note = f"{name}: checked {checked} listings, kept {len(found)}, skipped {outside} outside the area"
         notes.append(note)
         print("  " + note)
 
     jobs = sort_jobs(jobs)
+    if args.page:
+        if failed:
+            print("Left the page as it was, because a search failed.")
+            return 1
+        save_page_data(jobs, total, args.page, now)
+        print(f"Saved {len(jobs)} jobs to {args.page}")
+        return 0
     path = args.out or f"jobs-{now:%Y-%m-%d}.xlsx"
     notes.append("Fit is a rough guess from the listing's wording. Read the full listing before bidding.")
     save_spreadsheet(jobs, notes, path, now)

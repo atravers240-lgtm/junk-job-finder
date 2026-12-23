@@ -1,7 +1,11 @@
+import io
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from openpyxl import load_workbook
 
@@ -128,6 +132,29 @@ class Spreadsheet(unittest.TestCase):
         self.assertEqual(sheet["B2"].data_type, "s")
         self.assertEqual(sheet["B2"].hyperlink.target, "https://example.gov/1")
         self.assertEqual(sheet["E2"].value, 2)
+
+
+class PageData(unittest.TestCase):
+    def run_main(self, path, commbuys, sam):
+        with (patch("sys.argv", ["job_finder.py", "--page", str(path)]), redirect_stdout(io.StringIO()),
+              patch.object(jf, "search_commbuys", **commbuys), patch.object(jf, "search_sam", **sam)):
+            return jf.main()
+
+    def test_saves_jobs(self):
+        job = jf.Job("Junk", "Buyer", "Boston", NOW, "Open for bids", "COMMBUYS", "https://example.gov", fit="Good match")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "jobs.json"
+            code = self.run_main(path, {"return_value": ([job], 10, 0)}, {"return_value": ([], 5, 0)})
+            data = json.loads(path.read_text())
+        self.assertEqual((code, data["listings_checked"], len(data["jobs"])), (0, 15, 1))
+        self.assertEqual(data["jobs"][0]["due"], "2026-12-23T17:00:00-05:00")
+
+    def test_failed_search_keeps_the_old_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "jobs.json"
+            path.write_text("old")
+            code = self.run_main(path, {"return_value": ([], 10, 0)}, {"side_effect": jf.SiteChanged("x")})
+            self.assertEqual((code, path.read_text()), (1, "old"))
 
 
 if __name__ == "__main__":

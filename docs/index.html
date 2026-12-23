@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junk removal job finder</title>
+<meta name="description" content="Open government junk removal, cleanout and hauling jobs around Boston, checked daily.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#16181b,#f1f1ee);--soft:light-dark(#555b63,#b4b8bd);--line:light-dark(#d8dade,#3b3e43);--field:#ffcb1f;--link:light-dark(#0b4a8f,#8fc4ff);--tint:light-dark(#fff3c4,#3a3114)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.in{max-width:1080px;margin:auto}
+header{background:var(--field);color:#16181b;padding-bottom:0!important}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px clamp(24px,5vw,64px);align-items:end}
+header .txt{padding-bottom:clamp(24px,4vw,48px)}
+header svg{display:block;width:100%}
+h1,h2,h3,.days b{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(38px,6vw,60px);font-weight:700;margin-bottom:12px}
+h2{font-size:32px;font-weight:700;margin-bottom:4px}
+h3{font-size:27px;font-weight:600}
+p{margin:0 0 10px;max-width:66ch}
+.soft{color:var(--soft)}
+#jobs section+section{margin-top:48px}
+.job{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 24px;padding:24px 0;border-top:1px solid var(--line)}
+.job:first-of-type{margin-top:14px}
+.good .job{background:var(--tint);border:0;padding:24px;margin-top:14px}
+.days b{display:block;font-size:64px;font-weight:700;line-height:.9;font-variant-numeric:tabular-nums}
+.days.word b{font-size:30px;line-height:1}
+.facts{margin:4px 0 10px;font-weight:600}
+.big .days b{font-size:44px}
+a{color:var(--link)}
+a.go{display:inline-flex;align-items:center;min-height:44px;font-weight:600;overflow-wrap:anywhere}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+#old{background:var(--tint);padding:12px 16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(28px,5vw,64px);border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+ul{margin:8px 0 0;padding-inline-start:20px}li{margin-bottom:8px}
+[hidden]{display:none!important}
+@media(max-width:640px){header .in,.two{grid-template-columns:minmax(0,1fr)}header svg{max-width:300px;margin-inline-start:auto}header .txt{padding-bottom:0}.job{grid-template-columns:minmax(0,1fr);gap:8px}.days{display:flex;align-items:baseline;gap:8px}.days b{font-size:48px!important}.days.word b{font-size:28px!important}}
+</style></head><body>
+<header class="band"><div class="in">
+<div class="txt"><h1 id="head">Junk removal jobs around Boston</h1>
+<p>Open government junk removal, cleanout and hauling jobs in Greater Boston, the North Shore and the South Shore.</p>
+<p id="when" role="status">Loading jobs…</p></div>
+<svg viewBox="0 0 400 190" aria-hidden="true">
+<path d="M60 62l26-30 34 14 22-26 40 22 26-20 34 40z" fill="#7a4b2a"/><path d="M92 62V34h40v28zM176 62l10-36 34 10-8 26z" fill="#a86d3f"/><path d="M132 34v28h-14V34z" fill="#8a5530"/>
+<path d="M30 58h236v86H46z" fill="#1d3f66"/><path d="M30 58h236v14H33z" fill="#2f5d90"/><path d="M84 72v72M130 72v72M176 72v72M222 72v72" stroke="#142d4a" stroke-width="6"/>
+<path d="M276 72h58l34 38v40h-92z" fill="#f7f7f4"/><path d="M276 126h92v24h-92z" fill="#d9d9d3"/><path d="M296 84h32l22 26h-54z" fill="#1d3f66"/><path d="M296 84h14l-14 18z" fill="#5a86b5"/>
+<path d="M40 144h332v12H40z" fill="#16181b"/><path d="M360 122h8v12h-8z" fill="#e4572e"/>
+<g fill="#16181b"><circle cx="92" cy="160" r="24"/><circle cx="152" cy="160" r="24"/><circle cx="320" cy="160" r="24"/></g><g fill="#c9ccd1"><circle cx="92" cy="160" r="10"/><circle cx="152" cy="160" r="10"/><circle cx="320" cy="160" r="10"/></g>
+<path d="M0 184h400v6H0z" fill="#16181b"/></svg>
+</div></header>
+<main class="band"><div class="in">
+<p id="old" hidden></p>
+<div id="jobs"></div>
+<noscript><p>This page needs JavaScript to show the jobs.</p></noscript>
+</div></main>
+<footer class="band" style="padding-top:0"><div class="in two">
+<div><h2>How it works</h2>
+<p>A Python script checks <a href="https://www.commbuys.com">COMMBUYS</a>, the Massachusetts bid site, and <a href="https://sam.gov">SAM.gov</a>, the federal one, once a day. It keeps open jobs that match by wording or category and by town.</p>
+<p><a class="go" href="https://github.com/atravers240-lgtm/junk-job-finder">See the code on GitHub</a></p></div>
+<div><h2>Before you bid</h2>
+<ul><li>The match rating is a rough guess from the listing’s wording. Read the full listing.</li>
+<li>This page doesn’t check insurance, license or experience rules.</li>
+<li>Some towns post jobs only on their own sites, so they won’t be here.</li></ul></div>
+</div></footer>
+<script>{
+const $=i=>document.getElementById(i),ZONE='America/New_York';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const fmt=(d,o)=>new Intl.DateTimeFormat('en-US',{timeZone:ZONE,...o}).format(d);
+const dayNo=d=>Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:ZONE}).format(d))/864e5;
+const safe=u=>/^https:\/\//.test(u)?u:'#';
+const GROUPS=[['Good match','good','Good matches','The listing describes junk removal work.'],
+ ['Worth a look','look','Worth a look','Trash or hauling work. Ask about the size before bidding.'],
+ ['Probably too big','big','Probably too big for a small crew','Listed so you can judge for yourself.']];
+
+function card(j,now){
+  const due=j.due&&new Date(j.due),n=due?dayNo(due)-dayNo(now):null;
+  const left=n===null?['No date','',1]:n===0?['Today','',1]:[n,n===1?'day left':'days left',0];
+  const date=due?`Due ${fmt(due,{weekday:'long',month:'long',day:'numeric',...(fmt(due,{year:'numeric'})!==fmt(now,{year:'numeric'})&&{year:'numeric'})})} at ${fmt(due,{hour:'numeric',minute:'2-digit'})}`:'No deadline given';
+  return `<article class="job"><div class="days${left[2]?' word':''}"><b>${left[0]}</b>${left[1]}</div><div>
+<h3>${esc(j.title)}</h3><p class="facts">${esc(j.town)}<br>${date}</p>
+${j.details?`<p>${esc(j.details)}${j.details.length>=600?'…':''}</p>`:''}
+<p class="soft">Posted by ${esc(j.buyer)}${j.status==='Open for bids'?'':`. Not open for bids yet: ${esc(j.status.toLowerCase())}`}. ${esc(j.why)}.${j.contact?`<br>Contact: ${esc(j.contact)}`:''}</p>
+<a class="go" href="${esc(safe(j.link))}">See the full listing on ${esc(j.source)}</a></div></article>`;
+}
+function show(data){
+  const now=new Date(),jobs=data.jobs.filter(j=>!j.due||new Date(j.due)>now),seen=new Date(data.checked_at);
+  $('head').textContent=jobs.length?`${jobs.length} junk removal and hauling job${jobs.length===1?'':'s'} around Boston`:'No open junk removal jobs around Boston today';
+  $('when').textContent=`Picked from ${data.listings_checked.toLocaleString('en-US')} listings on ${fmt(seen,{month:'long',day:'numeric',year:'numeric'})}.`;
+  const age=dayNo(now)-dayNo(seen);
+  if(age>3){$('old').hidden=false;$('old').textContent=`The daily check hasn’t worked for ${age} days, so newer jobs may be missing.`}
+  $('jobs').innerHTML=GROUPS.map(([fit,cls,name,say])=>{
+    const g=jobs.filter(j=>j.fit===fit);
+    return g.length?`<section class="${cls}"><h2>${name}</h2><p class="soft">${say}</p>${g.map(j=>card(j,now)).join('')}</section>`:'';
+  }).join('')||'<p>New jobs show up here after the next daily check.</p>';
+}
+// The daily check saves to GitHub, so read it from there first; the copy beside this page is the backup.
+const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+get('https://raw.githubusercontent.com/atravers240-lgtm/junk-job-finder/main/docs/jobs.json')
+  .catch(()=>get('jobs.json')).then(show)
+  .catch(()=>{$('when').textContent='The job list didn’t load. Try refreshing the page.'});
+}</script></body></html>
