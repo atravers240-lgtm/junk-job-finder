@@ -23,11 +23,10 @@ p{margin:0 0 10px;max-width:66ch}
 #jobs section+section{margin-top:48px}
 .job{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 24px;padding:24px 0;border-top:1px solid var(--line)}
 .job:first-of-type{margin-top:14px}
-.good .job{background:var(--tint);border:0;padding:24px;margin-top:14px}
 .days b{display:block;font-size:64px;font-weight:700;line-height:.9;font-variant-numeric:tabular-nums}
 .days.word b{font-size:30px;line-height:1}
 .facts{margin:4px 0 10px;font-weight:600}
-.big .days b{font-size:44px}
+.no .days b{font-size:44px}
 a{color:var(--link)}
 a.go{display:inline-flex;align-items:center;min-height:44px;font-weight:600;overflow-wrap:anywhere}
 a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
@@ -36,6 +35,20 @@ a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
 ul{margin:8px 0 0;padding-inline-start:20px}li{margin-bottom:8px}
 [hidden]{display:none!important}
 @media(max-width:640px){header .in,.two{grid-template-columns:minmax(0,1fr)}header svg{max-width:300px;margin-inline-start:auto}header .txt{padding-bottom:0}.job{grid-template-columns:minmax(0,1fr);gap:8px}.days{display:flex;align-items:baseline;gap:8px}.days b{font-size:48px!important}.days.word b{font-size:28px!important}}
+.yes .job{background:var(--tint);border:0;padding:24px;margin-top:14px}
+form{border:2px solid var(--ink);padding:clamp(18px,3vw,28px);margin-bottom:48px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:16px 24px;margin:16px 0}
+label{display:block;font-weight:600}
+select{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 10px;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:4px}
+button{min-height:44px;padding:0 18px;font:inherit;font-weight:600;color:#16181b;background:var(--field);border:0;border-radius:4px;cursor:pointer}
+button.plain{background:none;color:var(--link);padding:0;text-decoration:underline}
+select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+h4{font-size:17px;margin:16px 0 0}
+.job ul{max-width:66ch}
+.job li q{display:block;color:var(--soft);font-size:15.5px;margin-top:2px}
+details{margin:16px 0 8px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:9px}
+details p{margin-top:4px}
+.job details button{margin-top:12px}
 </style></head><body>
 <header class="band"><div class="in">
 <div class="txt"><h1 id="head">Junk removal jobs around Boston</h1>
@@ -51,6 +64,17 @@ ul{margin:8px 0 0;padding-inline-start:20px}li{margin-bottom:8px}
 </div></header>
 <main class="band"><div class="in">
 <p id="old" hidden></p>
+<form id="co"><h2>Your company</h2>
+<p>Fill this in and each job gets a call: Bid, Check first or No-Bid. Your answers stay in this browser. They aren’t sent or saved anywhere else.</p>
+<div class="fields">
+<label>Experience hauling junk<select name="exp"><option value="">Not answered</option><option value="new">Just starting</option><option value="1-2">1 to 2 years</option><option value="3-5">3 to 5 years</option><option value="5+">More than 5 years</option></select></label>
+<label>Liability insurance<select name="cover"><option value="">Not sure</option><option value="none">None yet</option><option value="1m">$1 million</option><option value="2m">$2 million or more</option></select></label>
+<label>Workers’ comp insurance<select name="comp"><option value="">Not sure</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label>Can you get a bond?<select name="bond"><option value="">Not sure</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label>Trucks<select name="truck"><option value="">Not answered</option><option value="rented">Rented box trucks</option><option value="own">Own box trucks, pickups or trailers</option><option value="rolloff">Roll-off trucks and containers</option><option value="packer">Garbage trucks</option></select></label>
+<label>Crew size<select name="crew"><option value="">Not answered</option><option value="1-2">1 or 2 people</option><option value="3-5">3 to 5 people</option><option value="6+">6 or more people</option></select></label>
+<label>Registered on SAM.gov?<select name="sam"><option value="">Not sure</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+</div><button type="button" class="plain" id="clear">Clear my answers</button></form>
 <div id="jobs"></div>
 <noscript><p>This page needs JavaScript to show the jobs.</p></noscript>
 </div></main>
@@ -59,44 +83,73 @@ ul{margin:8px 0 0;padding-inline-start:20px}li{margin-bottom:8px}
 <p>A Python script checks <a href="https://www.commbuys.com">COMMBUYS</a>, the Massachusetts bid site, and <a href="https://sam.gov">SAM.gov</a>, the federal one, once a day. It keeps open jobs that match by wording or category and by town.</p>
 <p><a class="go" href="https://github.com/atravers240-lgtm/junk-job-finder">See the code on GitHub</a></p></div>
 <div><h2>Before you bid</h2>
-<ul><li>The match rating is a rough guess from the listing’s wording. Read the full listing.</li>
-<li>This page doesn’t check insurance, license or experience rules.</li>
+<ul><li>The calls come from a script reading the listing and any files attached on COMMBUYS. It can miss a rule or misread one, so read the full bid packet.</li>
+<li>Many buyers keep the full packet on their own site. Those jobs say “Check first” until you get it.</li>
+<li>Nothing here is legal or insurance advice.</li>
 <li>Some towns post jobs only on their own sites, so they won’t be here.</li></ul></div>
 </div></footer>
+<script src="verdict.js"></script>
 <script>{
 const $=i=>document.getElementById(i),ZONE='America/New_York';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fmt=(d,o)=>new Intl.DateTimeFormat('en-US',{timeZone:ZONE,...o}).format(d);
 const dayNo=d=>Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:ZONE}).format(d))/864e5;
 const safe=u=>/^https:\/\//.test(u)?u:'#';
-const GROUPS=[['Good match','good','Good matches','The listing describes junk removal work.'],
- ['Worth a look','look','Worth a look','Trash or hauling work. Ask about the size before bidding.'],
- ['Probably too big','big','Probably too big for a small crew','Listed so you can judge for yourself.']];
+const GROUPS=[['Bid','yes','Bid','The packet was read and nothing in it rules you out.'],
+ ['Check first','ask','Check first','These could work, but something needs an answer before you bid.'],
+ ['No-Bid','no','No-Bid','These ask for something a small crew can’t do, or you don’t have.']];
+const FITS=['Good match','Worth a look','Probably too big'];
+let data=null,co={};
 
-function card(j,now){
+// Skip a quote that is already in the listing text above it.
+const list=(name,items,shown)=>items.length?`<h4>${name}</h4><ul>${items.map(i=>`<li>${esc(i.text)}${i.quote&&!shown.includes(i.quote)?`<q>${esc(i.quote)}</q>`:''}</li>`).join('')}</ul>`:'';
+function card(j,v,now){
   const due=j.due&&new Date(j.due),n=due?dayNo(due)-dayNo(now):null;
   const left=n===null?['No date','',1]:n===0?['Today','',1]:[n,n===1?'day left':'days left',0];
   const date=due?`Due ${fmt(due,{weekday:'long',month:'long',day:'numeric',...(fmt(due,{year:'numeric'})!==fmt(now,{year:'numeric'})&&{year:'numeric'})})} at ${fmt(due,{hour:'numeric',minute:'2-digit'})}`:'No deadline given';
   return `<article class="job"><div class="days${left[2]?' word':''}"><b>${left[0]}</b>${left[1]}</div><div>
 <h3>${esc(j.title)}</h3><p class="facts">${esc(j.town)}<br>${date}</p>
 ${j.details?`<p>${esc(j.details)}${j.details.length>=600?'…':''}</p>`:''}
-<p class="soft">Posted by ${esc(j.buyer)}${j.status==='Open for bids'?'':`. Not open for bids yet: ${esc(j.status.toLowerCase())}`}. ${esc(j.why)}.${j.contact?`<br>Contact: ${esc(j.contact)}`:''}</p>
+<p class="soft">Posted by ${esc(j.buyer)}${j.status==='Open for bids'?'':`. Not open for bids yet: ${esc(j.status.toLowerCase())}`}.${j.contact?`<br>Contact: ${esc(j.contact)}`:''}</p>
+${list('Why not',v.stops,`${j.title} ${j.details}`)}${v.stops.length?'':list('Check these',v.checks,`${j.title} ${j.details}`)}${v.stops.length?'':list('In your favor',v.good,`${j.title} ${j.details}`)}${v.stops.length?'':list('Good to know',v.notes,`${j.title} ${j.details}`)}
+${v.questions.length?`<details><summary>Questions to ask the buyer</summary><ul>${v.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><button type="button" class="copy">Copy the questions</button></details>`:''}
 <a class="go" href="${esc(safe(j.link))}">See the full listing on ${esc(j.source)}</a></div></article>`;
 }
-function show(data){
+function show(){
+  if(!data)return;
   const now=new Date(),jobs=data.jobs.filter(j=>!j.due||new Date(j.due)>now),seen=new Date(data.checked_at);
   $('head').textContent=jobs.length?`${jobs.length} junk removal and hauling job${jobs.length===1?'':'s'} around Boston`:'No open junk removal jobs around Boston today';
   $('when').textContent=`Picked from ${data.listings_checked.toLocaleString('en-US')} listings on ${fmt(seen,{month:'long',day:'numeric',year:'numeric'})}.`;
   const age=dayNo(now)-dayNo(seen);
   if(age>3){$('old').hidden=false;$('old').textContent=`The daily check hasn’t worked for ${age} days, so newer jobs may be missing.`}
-  $('jobs').innerHTML=GROUPS.map(([fit,cls,name,say])=>{
-    const g=jobs.filter(j=>j.fit===fit);
-    return g.length?`<section class="${cls}"><h2>${name}</h2><p class="soft">${say}</p>${g.map(j=>card(j,now)).join('')}</section>`:'';
+  const judged=jobs.map(j=>[j,verdict.judge(j,co,now)]).sort((a,b)=>FITS.indexOf(a[0].fit)-FITS.indexOf(b[0].fit));
+  $('jobs').innerHTML=GROUPS.map(([call,cls,name,say])=>{
+    const g=judged.filter(([,v])=>v.call===call);
+    return g.length?`<section class="${cls}"><h2>${name}</h2><p class="soft">${say}</p>${g.map(([j,v])=>card(j,v,now)).join('')}</section>`:'';
   }).join('')||'<p>New jobs show up here after the next daily check.</p>';
 }
+// Company answers live in this browser. A link can carry them after the #, which browsers don't send to the site.
+const KEY='company',form=$('co');
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(co))}catch{}};
+const fill=()=>{for(const f of form.querySelectorAll('select'))f.value=co[f.name]||''};
+try{co=verdict.cleanCompany(JSON.parse(localStorage.getItem(KEY)))}catch{}
+if(location.hash.includes('=')){
+  co=verdict.cleanCompany(Object.fromEntries(new URLSearchParams(location.hash.slice(1))));store();
+  history.replaceState(null,'',location.pathname+location.search);
+}
+fill();
+form.onsubmit=e=>e.preventDefault();
+form.onchange=()=>{co=verdict.cleanCompany(Object.fromEntries(new FormData(form)));store();show()};
+$('clear').onclick=()=>{co={};store();fill();show()};
+$('jobs').onclick=async e=>{
+  if(!e.target.matches('.copy'))return;
+  const text=[...e.target.parentNode.querySelectorAll('li')].map(l=>'- '+l.textContent).join('\n');
+  try{await navigator.clipboard.writeText(text);e.target.textContent='Copied'}
+  catch{e.target.textContent='Copying didn’t work. Select the text instead.'}
+};
 // The daily check saves to GitHub, so read it from there first; the copy beside this page is the backup.
 const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
 get('https://raw.githubusercontent.com/atravers240-lgtm/junk-job-finder/main/docs/jobs.json')
-  .catch(()=>get('jobs.json')).then(show)
+  .catch(()=>get('jobs.json')).then(d=>{data=d;show()})
   .catch(()=>{$('when').textContent='The job list didn’t load. Try refreshing the page.'});
 }</script></body></html>

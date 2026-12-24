@@ -21,7 +21,7 @@ import json
 import re
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -32,7 +32,10 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from requirements_reader import find_rules, packet_status, read_document
+
 COMMBUYS_SEARCH = "https://www.commbuys.com/bso/view/search/external/advancedSearchBid.xhtml"
+COMMBUYS_DOWNLOAD = "https://www.commbuys.com/bso/external/bidDetail.sda"
 COMMBUYS_LISTING = "https://www.commbuys.com/bso/external/bidDetail.sda?docId={id}&external=true"
 SAM_SEARCH = "https://sam.gov/api/prod/sgs/v1/search/"
 SAM_DETAIL = "https://sam.gov/api/prod/opps/v2/opportunities/{id}"
@@ -41,6 +44,8 @@ SAM_LISTING = "https://sam.gov/opp/{id}/view"
 EASTERN = ZoneInfo("America/New_York")
 TOWNS_FILE = Path(__file__).with_name("towns.txt")
 PAUSE_SECONDS = 0.3  # wait between requests, to go easy on the sites
+MAX_ATTACHMENTS = 8  # per listing
+MAX_ATTACHMENT_BYTES = 15_000_000
 
 # Buyers also label jobs with standard codes. These catch vaguely titled listings.
 COMMBUYS_TRASH_CLASS = "76-12"  # refuse disposal and treatment
@@ -99,6 +104,9 @@ class Job:
     details: str = ""
     fit: str = ""
     why: str = ""
+    rules: dict = field(default_factory=dict)  # what requirements_reader found
+    packet: str = "none"  # "full", "notice" or "none": how much of the bid packet was read
+    set_aside: str = ""  # federal code, when only some businesses may bid
 
 
 # ---------- deciding what to keep ----------
@@ -259,6 +267,36 @@ class Commbuys:
         return self.download()
 
 
+def fetch_attachments(session, html):
+    """(name, text) of each file attached to a listing. A file that fails is skipped."""
+    soup = BeautifulSoup(html, "html.parser")
+    form = soup.find("form", id="bidDetail")
+    if not form:
+        return []
+    hidden = {i["name"]: i.get("value", "") for i in form.find_all("input", type="hidden") if i.get("name")}
+    documents = []
+    for link in soup.select('a[href*="downloadFile("]')[:MAX_ATTACHMENTS]:
+        number = re.search(r"downloadFile\(\D*(\d+)", link["href"])
+        if not number:
+            continue
+        time.sleep(PAUSE_SECONDS)
+        name = " ".join(link.get_text(" ").split())
+        try:
+            response = session.post(COMMBUYS_DOWNLOAD, timeout=120, stream=True, data={
+                **hidden, "mode": "download", "downloadFileNbr": number.group(1)})
+            response.raise_for_status()
+            data = b""
+            for chunk in response.iter_content(1 << 16):
+                data += chunk
+                if len(data) > MAX_ATTACHMENT_BYTES:
+                    raise requests.RequestException("file is too large")
+        except requests.RequestException as error:
+            print(f"    skipped the attachment {name}: {error}")
+            continue
+        documents.append((name, read_document(data)))
+    return documents
+
+
 def search_commbuys(session, towns, now, all_areas=False):
     site = Commbuys(session)
     everything = site.download()
@@ -292,8 +330,10 @@ def search_commbuys(session, towns, now, all_areas=False):
         notes = listing["summary"] + ("\nStatewide" if listing["statewide"] else "")
         fit, why = judge_fit(title, notes)
         status = "Coming soon" if NOTICE_ONLY.search(title) else "Open for bids"
+        documents = fetch_attachments(session, response.text)
         jobs.append(Job(title, buyer, town, due, status, "COMMBUYS", link,
-                        listing["contact"], listing["summary"], fit, why))
+                        listing["contact"], listing["summary"], fit, why,
+                        find_rules(title, notes, documents), packet_status(documents)))
     return jobs, len(everything), outside
 
 
@@ -365,15 +405,35 @@ def search_sam(session, towns, now, all_areas=False):
         buyer = " / ".join(o["name"] for o in notice["organizationHierarchy"][:2])
         jobs.append(Job(title, buyer, town, parse_sam_date(notice.get("responseDate")),
                         SAM_OPEN_TYPES[notice["type"]["code"]], "SAM.gov",
-                        SAM_LISTING.format(id=notice["_id"]), contact, details, fit, why))
+                        SAM_LISTING.format(id=notice["_id"]), contact, details, fit, why,
+                        find_rules(title, details),
+                        set_aside=(data.get("solicitation") or {}).get("setAside") or ""))
     return jobs, len(notices), outside
 
 
 # ---------- saving ----------
 
 COLUMNS = [("Fit", 17), ("Job", 50), ("Town", 22), ("Due", 21), ("Days left", 10), ("Buyer", 28),
-           ("Why this fit", 32), ("Contact", 34), ("Details", 70), ("Status", 16), ("Source", 12)]
+           ("Why this fit", 32), ("Rules found", 34), ("Contact", 34), ("Details", 70), ("Status", 16), ("Source", 12)]
 FIT_COLORS = {"Good match": "C6E7CE", "Worth a look": "FFF0C2", "Probably too big": "E6E6E6"}
+
+
+RULE_NAMES = {
+    "liability": "Liability insurance", "auto": "Vehicle insurance", "workers_comp": "Workers' comp",
+    "experience": "Experience", "bid_deposit": "Bid deposit", "bond": "Performance or payment bond",
+    "prevailing_wage": "Prevailing wage", "visit": "Required site visit", "permit": "Hauling permit",
+    "reuse": "Reuse or donation", "big_equipment": "Large containers", "value": "Contract value",
+}
+
+
+def describe_rules(rules):
+    """The rules as short text for the spreadsheet."""
+    parts = []
+    for key, name in RULE_NAMES.items():
+        if key in rules:
+            amount, years = rules[key].get("amount"), rules[key].get("years")
+            parts.append(name + (f" ${amount:,}" if amount else "") + (f" ({years} years)" if years else ""))
+    return ", ".join(parts) or "None found, read the packet"
 
 
 def sort_jobs(jobs):
@@ -395,7 +455,7 @@ def save_spreadsheet(jobs, notes, path, now):
         days = (job.due.date() - now.date()).days if job.due else ""
         details = job.details if len(job.details) <= 500 else job.details[:500].rstrip() + "..."
         values = [job.fit, job.title, job.town, due, days, job.buyer, job.why,
-                  job.contact, details, job.status, job.source]
+                  describe_rules(job.rules), job.contact, details, job.status, job.source]
         for column, value in enumerate(values, 1):
             cell = sheet.cell(row, column, value)
             if isinstance(value, str):
@@ -424,6 +484,7 @@ def save_page_data(jobs, checked, path, now):
             "due": job.due.isoformat() if job.due else None,
             "status": job.status, "source": job.source, "link": job.link,
             "contact": job.contact, "details": job.details[:600], "fit": job.fit, "why": job.why,
+            "rules": job.rules, "packet": job.packet, "set_aside": job.set_aside,
         } for job in jobs],
     }
     Path(path).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

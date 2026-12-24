@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [job_finder.py, towns.txt, requirements.txt, .github/workflows/daily-check.yml]
+    paths: [job_finder.py, requirements_reader.py, towns.txt, requirements.txt, .github/workflows/daily-check.yml]
 
 permissions:
   contents: write
@@ -24,6 +24,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt
       - run: python -m unittest
+      - run: node --test test_verdict.js
       - run: python job_finder.py --page docs/jobs.json
       - name: Save the new list
         run: |
