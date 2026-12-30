@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-29T13:47-05:00",
- "listings_checked": 896,
+ "checked_at": "2026-12-30T18:07-05:00",
+ "listings_checked": 905,
  "jobs": [
   {
    "title": "Bulky Item Diversion Program",
@@ -45,6 +45,22 @@
      "from": "Listing"
     }
    },
+   "packet": "none",
+   "set_aside": ""
+  },
+  {
+   "title": "IFB 2027-386 Hauling & Disposal of Stockpiled Material",
+   "buyer": "City of Chelsea",
+   "town": "Chelsea",
+   "due": "2027-01-19T10:30:00-05:00",
+   "status": "Open for bids",
+   "source": "COMMBUYS",
+   "link": "https://www.commbuys.com/bso/external/bidDetail.sda?docId=BD-27-1145-1145C-1145L-136597&external=true",
+   "contact": "Phone:, (617) 466-4220",
+   "details": "Starting 12/30/26, bid documents will be available by registering on the City of Chelsea's website at: https://www.chelseama.gov/departments/purchasing/current_bids___solicitations.php",
+   "fit": "Worth a look",
+   "why": "Trash or hauling job, size not clear from the listing",
+   "rules": {},
    "packet": "none",
    "set_aside": ""
   },
